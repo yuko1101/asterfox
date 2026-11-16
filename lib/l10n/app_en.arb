@@ -313,5 +313,21 @@
     "lyrics_timing_reset": "Back to as fetched",
     "@lyrics_timing_reset": {},
     "search_lyrics": "Search lyrics",
-    "@search_lyrics": {}
+    "@search_lyrics": {},
+    "lyrics_found_from": "Lyrics from {source}",
+    "@lyrics_found_from": {
+        "placeholders": {
+            "source": {
+                "type": "String"
+            }
+        }
+    },
+    "lyrics_found_synced_from": "Timed lyrics from {source}",
+    "@lyrics_found_synced_from": {
+        "placeholders": {
+            "source": {
+                "type": "String"
+            }
+        }
+    }
 }

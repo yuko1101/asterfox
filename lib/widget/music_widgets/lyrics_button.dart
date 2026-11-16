@@ -8,6 +8,7 @@ import '../../main.dart';
 import '../../music/manager/audio_data_manager.dart';
 import '../../music/music_data/music_data.dart';
 import '../../music/lyrics/lrc.dart';
+import '../../music/lyrics/synced_lyrics_providers.dart';
 import '../../music/lyrics_finder.dart';
 import '../../system/theme/theme.dart';
 import '../loading_dialog.dart';
@@ -378,17 +379,21 @@ class FindLyricsDialog {
     final page = ModalRoute.of(context);
     try {
       var found = lyrics;
+      LyricsResult? result;
       if (found == null) {
         final search = LyricsFinder.search(songTitle, songArtist, song: song);
         await LoadingDialog.showLoading(
             context: _navigator.context, future: search);
-        found = await search;
+        result = await search;
+        found = result?.asStoredText ?? "";
       }
       if (found.isEmpty) {
         Fluttertoast.showToast(msg: l10n.value.lyrics_not_found);
         return;
       }
       await LyricsFinder.applyLyrics(song, found, true);
+      // Pasted lyrics were not fetched, so they have no source to tell.
+      if (result != null) Fluttertoast.showToast(msg: foundMessage(result));
       _close(page);
       if (_navigator.mounted) LyricsButton.showLyrics(song, _navigator.context);
     } on Exception {
@@ -398,6 +403,11 @@ class FindLyricsDialog {
       _finishing = false;
     }
   }
+
+  /// Tells where [result] was found, and whether it is timed.
+  static String foundMessage(LyricsResult result) => result.isSynced
+      ? l10n.value.lyrics_found_synced_from(result.source.label)
+      : l10n.value.lyrics_found_from(result.source.label);
 
   /// Closes [page] if it is still open, and nothing else.
   void _close(Route? page) {

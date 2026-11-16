@@ -127,6 +127,7 @@ void main() {
           {"track_name": "トリノコシティ", "artist_name": "40mP"});
       expect(result!.lines, [SyncedLyricLine(ms(1000), "hi")]);
       expect(result.asStoredText, "[00:01.00] hi");
+      expect(result.source, LyricsSource.lrcLib);
     });
 
     test("searches the title alone when title and artist find nothing",
@@ -233,7 +234,8 @@ void main() {
 
       final result = await YouTubeMusicLyricsProvider(client).search("abc");
       expect(paths, ["/youtubei/v1/next", "/youtubei/v1/browse"]);
-      expect(result!.lines,
+      expect(result!.source, LyricsSource.youTubeMusic);
+      expect(result.lines,
           [SyncedLyricLine(ms(0), ""), SyncedLyricLine(ms(900), "first")]);
     });
 
@@ -266,6 +268,7 @@ void main() {
     final result = await SyncedLyricsFinder(client: client).search(
         title: "Song", artist: "Artist", duration: ms(100000), videoId: "v");
     expect(result!.asStoredText, "[00:02.00] timed");
+    expect(result.source, LyricsSource.lrcLib);
   });
 
   group("SyncedLyricsList", () {

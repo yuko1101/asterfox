@@ -1,5 +1,7 @@
 import 'package:asterfox/l10n/app_localizations.dart';
 import 'package:asterfox/main.dart';
+import 'package:asterfox/music/lyrics/lrc.dart';
+import 'package:asterfox/music/lyrics/synced_lyrics_providers.dart';
 import 'package:asterfox/music/music_data/music_data.dart';
 import 'package:asterfox/system/theme/theme.dart';
 import 'package:asterfox/widget/music_widgets/lyrics_button.dart';
@@ -130,5 +132,28 @@ void main() {
     await tester.pumpAndSettle();
     expect(handled, isTrue, reason: "back closes the lyrics, not the app");
     expect(find.text("la la la"), findsNothing);
+  });
+
+  test("the toast tells where lyrics were found and whether they are timed",
+      () {
+    expect(
+      FindLyricsDialog.foundMessage(const LyricsResult(
+          source: LyricsSource.lrcLib,
+          lines: [SyncedLyricLine(Duration.zero, "a")])),
+      "Timed lyrics from LRCLIB",
+    );
+    expect(
+      FindLyricsDialog.foundMessage(
+          const LyricsResult(source: LyricsSource.utaNet, plain: "a")),
+      "Lyrics from Uta-Net",
+    );
+
+    l10n.value = lookupAppLocalizations(const Locale("ja"));
+    expect(
+      FindLyricsDialog.foundMessage(const LyricsResult(
+          source: LyricsSource.youTubeMusic,
+          lines: [SyncedLyricLine(Duration.zero, "a")])),
+      "YouTube Music からタイミング付きの歌詞を取得しました",
+    );
   });
 }

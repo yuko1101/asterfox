@@ -452,4 +452,14 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get search_lyrics => '歌詞を検索';
+
+  @override
+  String lyrics_found_from(String source) {
+    return '$source から歌詞を取得しました';
+  }
+
+  @override
+  String lyrics_found_synced_from(String source) {
+    return '$source からタイミング付きの歌詞を取得しました';
+  }
 }

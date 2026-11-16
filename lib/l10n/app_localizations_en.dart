@@ -452,4 +452,14 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get search_lyrics => 'Search lyrics';
+
+  @override
+  String lyrics_found_from(String source) {
+    return 'Lyrics from $source';
+  }
+
+  @override
+  String lyrics_found_synced_from(String source) {
+    return 'Timed lyrics from $source';
+  }
 }

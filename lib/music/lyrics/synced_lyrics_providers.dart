@@ -6,10 +6,24 @@ import 'package:http/http.dart' as http;
 
 import 'lrc.dart';
 
-/// Lyrics a provider found: timed [lines], [plain] text, or both.
-class LyricsResult {
-  const LyricsResult({this.lines, this.plain});
+/// Where lyrics were found.
+enum LyricsSource {
+  youTubeMusic("YouTube Music"),
+  lrcLib("LRCLIB"),
+  google("Google"),
+  utaNet("Uta-Net");
 
+  const LyricsSource(this.label);
+
+  /// The name of the site, as it calls itself.
+  final String label;
+}
+
+/// Lyrics found at [source]: timed [lines], [plain] text, or both.
+class LyricsResult {
+  const LyricsResult({required this.source, this.lines, this.plain});
+
+  final LyricsSource source;
   final List<SyncedLyricLine>? lines;
   final String? plain;
 
@@ -118,6 +132,7 @@ class LrcLibProvider {
       return null;
     }
     return LyricsResult(
+      source: LyricsSource.lrcLib,
       lines: synced == null ? null : Lrc.parse(synced),
       plain: plain,
     );
@@ -224,9 +239,10 @@ class YouTubeMusicLyricsProvider {
               _lineText(line),
             )
         ]..sort((a, b) => a.start.compareTo(b.start));
-        return LyricsResult(lines: lines);
+        return LyricsResult(source: LyricsSource.youTubeMusic, lines: lines);
       }
       return LyricsResult(
+          source: LyricsSource.youTubeMusic,
           plain:
               timed.map((line) => _path(line, ["lyricLine"]) ?? "").join("\n"));
     }
@@ -243,7 +259,7 @@ class YouTubeMusicLyricsProvider {
     if (runs is! List) return null;
     final plain = runs.map((run) => _path(run, ["text"]) ?? "").join("\n");
     if (plain.trim().isEmpty || plain == "Lyrics not available") return null;
-    return LyricsResult(plain: plain);
+    return LyricsResult(source: LyricsSource.youTubeMusic, plain: plain);
   }
 
   static String _lineText(Object? line) {

@@ -8,12 +8,13 @@ import 'music_data/music_data.dart';
 import 'music_data/youtube_music_data.dart';
 
 class LyricsFinder {
-  /// Lyrics for the song titled [title] by [artist], as stored on a song:
-  /// LRC when they come with timing, else plain text, or "" when none.
+  /// Lyrics for the song titled [title] by [artist], and where they were
+  /// found, or null when none were. Their [LyricsResult.asStoredText] is LRC
+  /// when they come with timing, else plain text.
   ///
   /// Timed lyrics are looked for first, the way pear-desktop does (YouTube
   /// Music for [song]'s video, then LRCLIB), then plain ones.
-  static Future<String> search(String title, String artist,
+  static Future<LyricsResult?> search(String title, String artist,
       {MusicData? song}) async {
     final found = await SyncedLyricsFinder().search(
       title: title,
@@ -21,13 +22,17 @@ class LyricsFinder {
       duration: song?.duration ?? Duration.zero,
       videoId: song is YouTubeMusicData ? song.id : null,
     );
-    if (found != null && found.isSynced) return found.asStoredText;
+    if (found != null && found.isSynced) return found;
 
     final google = await getFromGoogle(title, artist);
-    if (google.isNotEmpty) return google;
+    if (google.isNotEmpty) {
+      return LyricsResult(source: LyricsSource.google, plain: google);
+    }
     final utaNet = await getFromUtaNet(title, artist);
-    if (utaNet.isNotEmpty) return utaNet;
-    return found?.asStoredText ?? "";
+    if (utaNet.isNotEmpty) {
+      return LyricsResult(source: LyricsSource.utaNet, plain: utaNet);
+    }
+    return found;
   }
 
   static Future<void> applyLyrics(MusicData song, String lyrics,

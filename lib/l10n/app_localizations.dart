@@ -922,6 +922,18 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Search lyrics'**
   String get search_lyrics;
+
+  /// No description provided for @lyrics_found_from.
+  ///
+  /// In en, this message translates to:
+  /// **'Lyrics from {source}'**
+  String lyrics_found_from(String source);
+
+  /// No description provided for @lyrics_found_synced_from.
+  ///
+  /// In en, this message translates to:
+  /// **'Timed lyrics from {source}'**
+  String lyrics_found_synced_from(String source);
 }
 
 class _AppLocalizationsDelegate extends LocalizationsDelegate<AppLocalizations> {

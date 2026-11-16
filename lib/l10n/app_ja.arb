@@ -314,5 +314,21 @@
     "lyrics_timing_reset": "取得したままに戻す",
     "@lyrics_timing_reset": {},
     "search_lyrics": "歌詞を検索",
-    "@search_lyrics": {}
+    "@search_lyrics": {},
+    "lyrics_found_from": "{source} から歌詞を取得しました",
+    "@lyrics_found_from": {
+        "placeholders": {
+            "source": {
+                "type": "String"
+            }
+        }
+    },
+    "lyrics_found_synced_from": "{source} からタイミング付きの歌詞を取得しました",
+    "@lyrics_found_synced_from": {
+        "placeholders": {
+            "source": {
+                "type": "String"
+            }
+        }
+    }
 }
