@@ -934,6 +934,18 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Timed lyrics from {source}'**
   String lyrics_found_synced_from(String source);
+
+  /// No description provided for @youtube_captions.
+  ///
+  /// In en, this message translates to:
+  /// **'YouTube captions'**
+  String get youtube_captions;
+
+  /// No description provided for @from_youtube_captions.
+  ///
+  /// In en, this message translates to:
+  /// **'From YouTube captions'**
+  String get from_youtube_captions;
 }
 
 class _AppLocalizationsDelegate extends LocalizationsDelegate<AppLocalizations> {

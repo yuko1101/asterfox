@@ -462,4 +462,10 @@ class AppLocalizationsJa extends AppLocalizations {
   String lyrics_found_synced_from(String source) {
     return '$source からタイミング付きの歌詞を取得しました';
   }
+
+  @override
+  String get youtube_captions => 'YouTube の字幕';
+
+  @override
+  String get from_youtube_captions => 'YouTube の字幕から取得';
 }

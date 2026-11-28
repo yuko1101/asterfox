@@ -7,6 +7,8 @@ import 'package:fluttertoast/fluttertoast.dart';
 import '../../main.dart';
 import '../../music/manager/audio_data_manager.dart';
 import '../../music/music_data/music_data.dart';
+import '../../music/music_data/youtube_music_data.dart';
+import '../../music/lyrics/closed_caption_lyrics_provider.dart';
 import '../../music/lyrics/lrc.dart';
 import '../../music/lyrics/synced_lyrics_providers.dart';
 import '../../music/lyrics_finder.dart';
@@ -252,7 +254,8 @@ class _LyricsSheetState extends State<LyricsSheet> {
 }
 
 class FindLyricsDialog {
-  FindLyricsDialog(this.song) {
+  FindLyricsDialog(this.song, {ClosedCaptionLyricsProvider? closedCaptions})
+      : closedCaptions = closedCaptions ?? ClosedCaptionLyricsProvider() {
     pages = [
       // Song Title
       (context) {
@@ -287,6 +290,20 @@ class FindLyricsDialog {
                   goTo(currentPage + 1, context);
                 },
               ),
+              // The captions belong to the video, so they need no title or
+              // artist.
+              if (song is YouTubeMusicData)
+                Padding(
+                  padding: const EdgeInsets.only(top: 12),
+                  child: OutlinedButton.icon(
+                    icon: const Icon(Icons.closed_caption_outlined),
+                    label: Text(l10n.value.from_youtube_captions),
+                    onPressed: () => finish(context,
+                        search: () => this
+                            .closedCaptions
+                            .search((song as YouTubeMusicData).id)),
+                  ),
+                ),
             ],
           ),
           actions: [
@@ -347,6 +364,9 @@ class FindLyricsDialog {
   final MusicData song;
   late List<Widget Function(BuildContext)> pages;
 
+  /// Reads the captions of a YouTube video, from the button on the title page.
+  final ClosedCaptionLyricsProvider closedCaptions;
+
   int currentPage = 0;
 
   String songTitle = "";
@@ -373,7 +393,10 @@ class FindLyricsDialog {
 
   bool _finishing = false;
 
-  Future<void> finish(BuildContext context) async {
+  /// Searches the lyrics, or reads them with [search] when given, then stores
+  /// them and shows them.
+  Future<void> finish(BuildContext context,
+      {Future<LyricsResult?> Function()? search}) async {
     if (_finishing) return;
     _finishing = true;
     final page = ModalRoute.of(context);
@@ -381,10 +404,11 @@ class FindLyricsDialog {
       var found = lyrics;
       LyricsResult? result;
       if (found == null) {
-        final search = LyricsFinder.search(songTitle, songArtist, song: song);
+        final searching = search?.call() ??
+            LyricsFinder.search(songTitle, songArtist, song: song);
         await LoadingDialog.showLoading(
-            context: _navigator.context, future: search);
-        result = await search;
+            context: _navigator.context, future: searching);
+        result = await searching;
         found = result?.asStoredText ?? "";
       }
       if (found.isEmpty) {
@@ -405,9 +429,14 @@ class FindLyricsDialog {
   }
 
   /// Tells where [result] was found, and whether it is timed.
-  static String foundMessage(LyricsResult result) => result.isSynced
-      ? l10n.value.lyrics_found_synced_from(result.source.label)
-      : l10n.value.lyrics_found_from(result.source.label);
+  static String foundMessage(LyricsResult result) {
+    final source = result.source == LyricsSource.closedCaptions
+        ? l10n.value.youtube_captions
+        : result.source.label;
+    return result.isSynced
+        ? l10n.value.lyrics_found_synced_from(source)
+        : l10n.value.lyrics_found_from(source);
+  }
 
   /// Closes [page] if it is still open, and nothing else.
   void _close(Route? page) {

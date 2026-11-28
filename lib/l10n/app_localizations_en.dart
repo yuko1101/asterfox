@@ -462,4 +462,10 @@ class AppLocalizationsEn extends AppLocalizations {
   String lyrics_found_synced_from(String source) {
     return 'Timed lyrics from $source';
   }
+
+  @override
+  String get youtube_captions => 'YouTube captions';
+
+  @override
+  String get from_youtube_captions => 'From YouTube captions';
 }

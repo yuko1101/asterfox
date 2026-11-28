@@ -38,12 +38,12 @@ class LyricsFinder {
   static Future<void> applyLyrics(MusicData song, String lyrics,
       [bool applyToAll = true]) async {
     // 既に読み込まれた音楽データを更新
+    // [song] itself may not be among them, such as a song from a search.
+    song.lyrics = lyrics;
     if (applyToAll) {
       for (final s in MusicData.getCreated().values) {
         if (s.audioId == song.audioId) s.lyrics = lyrics;
       }
-    } else {
-      song.lyrics = lyrics;
     }
 
     // 保存されているデータを更新

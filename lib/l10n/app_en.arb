@@ -329,5 +329,9 @@
                 "type": "String"
             }
         }
-    }
+    },
+    "youtube_captions": "YouTube captions",
+    "@youtube_captions": {},
+    "from_youtube_captions": "From YouTube captions",
+    "@from_youtube_captions": {}
 }

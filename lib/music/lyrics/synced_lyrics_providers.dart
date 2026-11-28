@@ -4,12 +4,14 @@ import 'dart:math' as math;
 import 'package:flutter/foundation.dart';
 import 'package:http/http.dart' as http;
 
+import 'closed_caption_lyrics_provider.dart';
 import 'lrc.dart';
 
 /// Where lyrics were found.
 enum LyricsSource {
   youTubeMusic("YouTube Music"),
   lrcLib("LRCLIB"),
+  closedCaptions("YouTube"),
   google("Google"),
   utaNet("Uta-Net");
 
@@ -35,14 +37,19 @@ class LyricsResult {
 
 /// Finds lyrics with timing the way pear-desktop's synced-lyrics plugin does:
 /// YouTube Music's own timed lyrics for the video, then LRCLIB by title and
-/// artist. Timed lyrics from either win over plain ones.
+/// artist. Then the video's own captions, which pear-desktop does not read.
+/// Timed lyrics from any of them win over plain ones.
 class SyncedLyricsFinder {
-  SyncedLyricsFinder({http.Client? client}) : _client = client ?? http.Client();
+  SyncedLyricsFinder(
+      {http.Client? client, ClosedCaptionLyricsProvider? closedCaptions})
+      : _client = client ?? http.Client(),
+        closedCaptions = closedCaptions ?? ClosedCaptionLyricsProvider();
 
   final http.Client _client;
 
   late final youTubeMusic = YouTubeMusicLyricsProvider(_client);
   late final lrcLib = LrcLibProvider(_client);
+  final ClosedCaptionLyricsProvider closedCaptions;
 
   Future<LyricsResult?> search({
     required String title,
@@ -60,6 +67,11 @@ class SyncedLyricsFinder {
         () => lrcLib.search(title: title, artist: artist, duration: duration));
     if (result != null && result.isSynced) return result;
     if (result != null) results.add(result);
+
+    if (videoId != null) {
+      final result = await _tryOrNull(() => closedCaptions.search(videoId));
+      if (result != null && result.isSynced) return result;
+    }
 
     for (final result in results) {
       if (result.plain != null && result.plain!.trim().isNotEmpty) {

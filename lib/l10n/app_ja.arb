@@ -330,5 +330,9 @@
                 "type": "String"
             }
         }
-    }
+    },
+    "youtube_captions": "YouTube の字幕",
+    "@youtube_captions": {},
+    "from_youtube_captions": "YouTube の字幕から取得",
+    "@from_youtube_captions": {}
 }
