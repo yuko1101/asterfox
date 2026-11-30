@@ -50,15 +50,20 @@ class SongHistoryData {
       "author": song.author,
       "lastPlayed": DateTime.now().millisecondsSinceEpoch,
     };
-    final index =
-        _data.indexWhere((element) => element["audioId"] == song.audioId);
-    if (index == -1) {
-      _data.add(entry);
-    } else {
-      _data[index] = entry;
-    }
+    // A song played again moves to the end, which is the newest.
+    _data
+      ..removeWhere((element) => element["audioId"] == song.audioId)
+      ..add(entry);
     revision.value = revision.value + 1;
-    await _save(entry);
+    // History is read back in rowid order, and an upsert keeps the old rowid,
+    // so the row is inserted anew to come last.
+    await _db.transaction(() async {
+      await (_db.delete(_db.documents)
+            ..where((table) =>
+                table.scope.equals(_scope) & table.id.equals(song.audioId)))
+          .go();
+      await _save(entry);
+    });
   }
 
   static Future<void> _save(Map<String, dynamic> entry) async {
