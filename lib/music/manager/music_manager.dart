@@ -15,7 +15,11 @@ import 'audio_player.dart';
 import 'music_listener.dart';
 import 'notifiers/audio_state_notifier.dart';
 
-final bool canNotify = OS.isWeb || OS.isAndroid || OS.isIOS || OS.isMacOS;
+final bool canNotify = OS.isWeb ||
+    OS.isAndroid ||
+    OS.isIOS ||
+    OS.isMacOS ||
+    OS.isLinux;
 
 class MusicManager {
   MusicManager(this.showNotification);
@@ -33,22 +37,35 @@ class MusicManager {
   Future<void> init() async {
     final bool handleInterruptions =
         !SettingsData.getValue(key: "disableInterruptions");
-    if (canNotify && showNotification) {
-      _audioHandler = await AudioService.init(
-          builder: () =>
-              SessionAudioHandler(_audioPlayer, true, handleInterruptions),
-          config: const AudioServiceConfig(
-            androidNotificationChannelId: 'net.asterfox.app.channel.audio',
-            androidNotificationChannelName: 'Asterfox Music',
-            androidStopForegroundOnPause: true,
-            androidShowNotificationBadge: true,
-          ));
-    } else {
-      _audioHandler =
-          SessionAudioHandler(_audioPlayer, false, handleInterruptions);
-    }
+    _audioHandler = await _createAudioHandler(handleInterruptions);
     audioStateManager.init();
     MusicListener(this, _audioPlayer).init();
+  }
+
+  Future<SessionAudioHandler> _createAudioHandler(
+      bool handleInterruptions) async {
+    if (canNotify && showNotification) {
+      try {
+        return await AudioService.init(
+            builder: () =>
+                SessionAudioHandler(_audioPlayer, true, handleInterruptions),
+            config: AudioServiceConfig(
+              // On Linux this becomes a part of the MPRIS bus name, which
+              // players are told apart by: org.mpris.MediaPlayer2.<id>.instance<pid>
+              androidNotificationChannelId:
+                  OS.isLinux ? 'asterfox' : 'net.asterfox.app.channel.audio',
+              androidNotificationChannelName: 'Asterfox Music',
+              androidStopForegroundOnPause: true,
+              androidShowNotificationBadge: true,
+            ));
+      } catch (e) {
+        // There may be no D-Bus session to register the player on, which is no
+        // reason not to play music.
+        if (!OS.isLinux) rethrow;
+        debugPrint("Failed to register the MPRIS player: $e");
+      }
+    }
+    return SessionAudioHandler(_audioPlayer, false, handleInterruptions);
   }
 
   MainAudioStateNotifier get notifier => audioStateManager.mainNotifier;
