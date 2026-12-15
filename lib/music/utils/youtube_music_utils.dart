@@ -19,7 +19,12 @@ class YouTubeMusicUtils {
     NetworkUtils.check();
     return withYT(yt, (yt) async {
       final manifest = await yt.videos.streamsClient.getManifest(videoId);
-      return manifest.audioOnly.withHighestBitrate();
+      final audios = manifest.audioOnly;
+      // YouTube can refuse the audio and leave only streams with a picture.
+      if (audios.isEmpty) {
+        throw VideoUnavailableException("Video '$videoId' has no audio stream");
+      }
+      return audios.withHighestBitrate();
     });
   }
 

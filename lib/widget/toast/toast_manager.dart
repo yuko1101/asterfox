@@ -26,6 +26,13 @@ class ToastManager {
     await Toast.showToast(toastData);
   }
 
+  /// Tells of a failure. It is drawn by the app itself, so unlike the toasts of
+  /// `fluttertoast`, it is also shown on the desktop.
+  static Future<void> showErrorToast(String msg) => showSimpleToast(
+        msg: Text(msg),
+        icon: const Icon(Icons.error_outline, color: Colors.red),
+      );
+
   static Widget getToastWidget(Widget widget) {
     return Container(
       decoration: BoxDecoration(

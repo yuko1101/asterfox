@@ -1,5 +1,4 @@
 import 'package:flutter/material.dart';
-import 'package:fluttertoast/fluttertoast.dart';
 
 import '../main.dart';
 import '../music/manager/audio_data_manager.dart';
@@ -14,6 +13,7 @@ import '../widget/playlist_widget.dart';
 import '../widget/process_notifications/process_notification_list.dart';
 import '../widget/screen/scaffold_screen.dart';
 import '../widget/search/song_search.dart';
+import '../widget/toast/toast_manager.dart';
 import 'asterfox_screen.dart';
 
 class HomeScreen extends ScaffoldScreen {
@@ -147,7 +147,7 @@ class HomeScreenAppBar extends StatelessWidget implements PreferredSizeWidget {
               try {
                 songs = await result ?? [];
               } on Exception {
-                Fluttertoast.showToast(msg: l10n.value.something_went_wrong);
+                ToastManager.showErrorToast(l10n.value.something_went_wrong);
                 return;
               }
               await HomeScreenMusicManager.addSongs(musicDataList: songs);

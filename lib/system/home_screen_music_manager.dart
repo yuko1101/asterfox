@@ -2,7 +2,6 @@ import 'dart:async';
 import 'dart:math';
 
 import 'package:flutter/material.dart';
-import 'package:fluttertoast/fluttertoast.dart';
 import 'package:youtube_explode_dart/youtube_explode_dart.dart' hide MusicData;
 
 import '../data/local_musics_data.dart';
@@ -72,19 +71,19 @@ class HomeScreenMusicManager {
               final result = await song.download();
               if (result.status == ResultStatus.failed) {
                 addError(result.getReason());
-                ToastManager.showSimpleToast(
-                  msg: Text(l10n.value.song_unplayable),
-                  icon: const Icon(Icons.error_outline, color: Colors.red),
-                );
+                ToastManager.showErrorToast(l10n.value.song_unplayable);
               }
             }
             await musicManager.add(song);
-          } on VideoUnplayableException {
-            Fluttertoast.showToast(msg: l10n.value.song_unplayable);
-          } on NetworkException {
-            Fluttertoast.showToast(msg: l10n.value.network_not_accessible);
+          } on VideoUnplayableException catch (e) {
+            addError(_reasonOf(e, title: l10n.value.song_unplayable));
+            ToastManager.showErrorToast(l10n.value.song_unplayable);
+          } on NetworkException catch (e) {
+            addError(_reasonOf(e, title: l10n.value.network_not_accessible));
+            ToastManager.showErrorToast(l10n.value.network_not_accessible);
           } on Exception catch (e) {
             addError(_reasonOf(e));
+            ToastManager.showErrorToast(l10n.value.something_went_wrong);
           }
         }(),
       ),
@@ -178,9 +177,10 @@ class HomeScreenMusicManager {
     );
   }
 
-  static ResultFailedReason _reasonOf(Exception e) => ResultFailedReason(
+  static ResultFailedReason _reasonOf(Exception e, {String? title}) =>
+      ResultFailedReason(
         cause: e,
-        title: l10n.value.something_went_wrong,
+        title: title ?? l10n.value.something_went_wrong,
         description: e.toString(),
       );
 }
