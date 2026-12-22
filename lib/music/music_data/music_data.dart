@@ -123,11 +123,18 @@ class MusicData<T extends Caching> {
     return _created;
   }
 
+  /// The song of [audioId]. A stored one is read from the library without
+  /// asking YouTube, so it can be loaded offline, and even once its video is
+  /// gone.
+  ///
   /// Throws [VideoUnplayableException], [NetworkException]
   static Future<MusicData<T>> getByAudioId<T extends Caching>({
     required String audioId,
     required T caching,
-  }) {
+  }) async {
+    if (LocalMusicsData.isStored(audioId: audioId)) {
+      return LocalMusicsData.getByAudioId(audioId: audioId, caching: caching);
+    }
     return YouTubeMusicUtils.withYT(null, (yt) async {
       final video = await yt.videos.get(audioId);
       return YouTubeMusicUtils.getYouTubeMusicData(
