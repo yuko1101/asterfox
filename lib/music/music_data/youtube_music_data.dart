@@ -2,6 +2,7 @@ import 'package:youtube_explode_dart/youtube_explode_dart.dart' hide MusicData;
 
 import '../../system/exceptions/network_exception.dart';
 import '../../system/exceptions/refresh_url_failed_exception.dart';
+import '../../utils/youtube_client.dart';
 import '../utils/youtube_music_utils.dart';
 import 'music_data.dart';
 
@@ -50,7 +51,7 @@ class YouTubeMusicData<T extends Caching> extends MusicData<T> {
   /// Throws [RefreshUrlFailedException] if failed to refresh the url.
   @override
   Future<String> refreshAudioUrl() async {
-    final yt = YoutubeExplode();
+    final yt = createYouTubeClient();
     try {
       final streamInfo = await refreshStreamInfo(yt);
       return streamInfo.url.toString();

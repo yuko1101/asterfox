@@ -16,6 +16,7 @@ import '../../music/utils/music_data_utils.dart';
 import '../../music/utils/youtube_music_utils.dart';
 import '../../system/theme/theme.dart';
 import '../../utils/network_utils.dart';
+import '../../utils/youtube_client.dart';
 import 'search_options.dart';
 import 'search_options_panel.dart';
 import 'song_search_skeleton.dart';
@@ -351,7 +352,7 @@ class SongSearch
 
   /// Asks YouTube for [text] and maps the answers to suggestions.
   static Future<List<Suggestion>> _searchYouTube(String text) async {
-    final yt = YoutubeExplode();
+    final yt = createYouTubeClient();
     try {
       final fetched = await Future.wait([
         YouTubeMusicUtils.searchYouTubeVideo(text, yt),

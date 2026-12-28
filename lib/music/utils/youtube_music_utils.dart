@@ -5,6 +5,7 @@ import 'package:youtube_explode_dart/youtube_explode_dart.dart';
 
 import '../../data/local_musics_data.dart';
 import '../../system/exceptions/unable_to_load_from_playlist_exception.dart';
+import '../../utils/youtube_client.dart';
 import '../music_data/music_data.dart';
 import '../music_data/youtube_music_data.dart';
 import '../../system/exceptions/network_exception.dart';
@@ -19,13 +20,26 @@ class YouTubeMusicUtils {
     NetworkUtils.check();
     return withYT(yt, (yt) async {
       final manifest = await yt.videos.streamsClient.getManifest(videoId);
-      final audios = manifest.audioOnly;
-      // YouTube can refuse the audio and leave only streams with a picture.
-      if (audios.isEmpty) {
+      final audio = selectAudioStream(manifest);
+      if (audio == null) {
         throw VideoUnavailableException("Video '$videoId' has no audio stream");
       }
-      return audios.withHighestBitrate();
+      return audio;
     });
+  }
+
+  /// The stream of [manifest] that carries the sound, or null if there is
+  /// none. An audio-only stream is used where there is one; YouTube sometimes
+  /// leaves only a stream with a picture, such as for a live archive, whose
+  /// sound is still what is played.
+  static StreamInfo? selectAudioStream(StreamManifest manifest) {
+    if (manifest.audioOnly.isNotEmpty) {
+      return manifest.audioOnly.withHighestBitrate();
+    }
+    if (manifest.audio.isNotEmpty) {
+      return manifest.audio.withHighestBitrate();
+    }
+    return null;
   }
 
   /// Throws [NetworkException] if the network is not accessible.
@@ -65,7 +79,7 @@ class YouTubeMusicUtils {
   }) {
     NetworkUtils.check();
 
-    final client = yt ?? YoutubeExplode();
+    final client = yt ?? createYouTubeClient();
     final controller = StreamController<YouTubeMusicData<T>>();
 
     // Every video is loaded as soon as it is listed. The stream ends once the
@@ -219,7 +233,7 @@ class YouTubeMusicUtils {
     Future<T> Function(YoutubeExplode yt) f,
   ) async {
     if (yt != null) return f(yt);
-    final temp = YoutubeExplode();
+    final temp = createYouTubeClient();
     try {
       return await f(temp);
     } finally {

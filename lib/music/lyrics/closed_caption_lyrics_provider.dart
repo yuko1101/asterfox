@@ -2,6 +2,7 @@ import 'dart:ui' show PlatformDispatcher;
 
 import 'package:youtube_explode_dart/youtube_explode_dart.dart';
 
+import '../../utils/youtube_client.dart';
 import 'lrc.dart';
 import 'synced_lyrics_providers.dart';
 
@@ -13,7 +14,7 @@ abstract class CaptionSource {
 }
 
 class _YouTubeCaptionSource extends CaptionSource {
-  final _yt = YoutubeExplode();
+  final _yt = createYouTubeClient();
 
   @override
   Future<List<ClosedCaptionTrackInfo>> tracks(String videoId) async {

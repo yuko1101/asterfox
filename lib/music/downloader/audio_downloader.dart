@@ -1,9 +1,9 @@
 import 'dart:io';
 
 import 'package:flutter/material.dart';
-import 'package:youtube_explode_dart/youtube_explode_dart.dart' hide MusicData;
 
 import '../../utils/pair.dart';
+import '../../utils/youtube_client.dart';
 import '../music_data/music_data.dart';
 import '../music_data/youtube_music_data.dart';
 import 'audio_info.dart';
@@ -36,7 +36,7 @@ class AudioDownloader {
     final file = File(customPath ?? song.audioSavePath);
     await file.parent.create(recursive: true);
 
-    final yt = YoutubeExplode();
+    final yt = createYouTubeClient();
     try {
       final streamInfo =
           (song.streamInfo == null || !await song.isAudioUrlAvailable())
