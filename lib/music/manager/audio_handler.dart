@@ -38,7 +38,6 @@ class SessionAudioHandler extends BaseAudioHandler with SeekHandler {
 
     if (useSession) {
       _listenForDurationChanges();
-      _listenForCurrentSongIndexChanges();
       _listenForPlaylistChanges();
     }
   }
@@ -211,18 +210,16 @@ class SessionAudioHandler extends BaseAudioHandler with SeekHandler {
     });
   }
 
-  void _listenForCurrentSongIndexChanges() {
-    _audioPlayer.stream.playlist.listen((playlist) {
-      final index = playlist.index;
-      final q = queue.value;
-      if (index < 0 || index >= q.length) return;
-      mediaItem.add(q[index]);
-    });
-  }
-
   void _listenForPlaylistChanges() {
     _audioPlayer.stream.playlist.listen((playlist) {
-      setQueueItems(playlist.medias.map(_createMediaItem).toList());
+      final songs = playlist.medias.map(_createMediaItem).toList();
+      setQueueItems(songs);
+
+      // After a shuffle or removal, the same index can refer to another song.
+      // Read it from the playlist that supplied the index.
+      final index = playlist.index;
+      if (index < 0 || index >= songs.length) return;
+      mediaItem.add(songs[index]);
     });
   }
 
