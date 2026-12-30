@@ -83,4 +83,27 @@ void main() {
     expect(handler.queue.value.map((item) => item.id), ['b', 'c']);
     expect(handler.mediaItem.value?.duration, const Duration(seconds: 62));
   });
+
+  test('removing the song above the current song keeps Now Playing in sync',
+      () async {
+    final player = _Player();
+    final handler = SessionAudioHandler(player, true, true);
+    addTearDown(player.stream.playlists.close);
+    addTearDown(player.stream.durations.close);
+    final a = _song('a'), b = _song('b'), c = _song('c');
+
+    // Start with a shuffled queue and A already playing at index 1.
+    player.update(Playlist([b, a, c], index: 1),
+        duration: const Duration(seconds: 60));
+    expect(handler.mediaItem.value?.id, 'a');
+    final changes =
+        handler.mediaItem.map((item) => item?.id).distinct().toList();
+
+    // Removing B shifts A to index 0 without starting a new track.
+    player.update(Playlist([a, c]));
+    await handler.mediaItem.close();
+
+    expect(await changes, ['a']);
+    expect(handler.queue.value.map((item) => item.id), ['a', 'c']);
+  });
 }
